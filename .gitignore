@@ -1,0 +1,16 @@
+# Environment and secrets
+.env
+.env.*
+*.env
+.env.local
+.env.*.local
+.env.backup
+.env.bak
+*.bak
+
+# Sensitive files
+secrets/
+*.pem
+*.key
+*.cert
+id_rsa*

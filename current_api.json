@@ -1,0 +1,1727 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+      "title": "ARC-FX Infrastructure API",
+      "description": "Programmable API layer for deterministic multi-currency settlement on ARC Network",
+      "version": "1.0.0"
+    },
+    "components": {
+      "schemas": {
+  
+      }
+    },
+    "paths": {
+      "/v1/ping": {
+        "get": {
+          "summary": "Quick ping check",
+          "tags": [
+            "health"
+          ],
+          "description": "Fast health check without external dependencies",
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "timestamp": {
+                        "type": "string"
+                      },
+                      "uptime": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/health": {
+        "get": {
+          "summary": "API health check",
+          "tags": [
+            "health"
+          ],
+          "description": "Checks API status and ARC Network connectivity",
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "timestamp": {
+                        "type": "string"
+                      },
+                      "network": {
+                        "type": "object"
+                      },
+                      "contracts": {
+                        "type": "object"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/currencies": {
+        "get": {
+          "summary": "List supported currencies",
+          "tags": [
+            "currencies"
+          ],
+          "description": "Returns all stablecoins supported on ARC Network",
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "currencies": {
+                        "type": "array"
+                      },
+                      "total": {
+                        "type": "number"
+                      },
+                      "network": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/rates": {
+        "get": {
+          "summary": "Get FX rates",
+          "tags": [
+            "currencies"
+          ],
+          "description": "Returns current foreign exchange rates from ARC's native FX services",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string",
+                "default": "USDC"
+              },
+              "in": "query",
+              "name": "base",
+              "required": false,
+              "description": "Base currency"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "base": {
+                        "type": "string"
+                      },
+                      "rates": {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      "source": {
+                        "type": "string"
+                      },
+                      "timestamp": {
+                        "type": "string"
+                      },
+                      "note": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/currencies/{symbol}": {
+        "get": {
+          "summary": "Get currency details",
+          "tags": [
+            "currencies"
+          ],
+          "description": "Returns detailed information about a specific currency",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "symbol",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/compliance/check": {
+        "post": {
+          "summary": "Check wallet compliance",
+          "tags": [
+            "compliance"
+          ],
+          "description": "Performs AML/CTF compliance check. Accepts any blockchain address (EVM or Solana).",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "wallet_address"
+                  ],
+                  "properties": {
+                    "wallet_address": {
+                      "type": "string",
+                      "description": "Wallet address to check (EVM 0x... or Solana base58)",
+                      "minLength": 26
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "wallet": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "approved",
+                          "flagged",
+                          "rejected"
+                        ]
+                      },
+                      "risk_score": {
+                        "type": "number"
+                      },
+                      "checks": {
+                        "type": "object",
+                        "properties": {
+                          "sanctions": {
+                            "type": "boolean"
+                          },
+                          "high_risk": {
+                            "type": "boolean"
+                          },
+                          "fraud": {
+                            "type": "boolean"
+                          }
+                        }
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "timestamp": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/compliance/check-batch": {
+        "post": {
+          "summary": "Batch compliance check",
+          "tags": [
+            "compliance"
+          ],
+          "description": "Check multiple wallets for compliance in one request",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "wallets"
+                  ],
+                  "properties": {
+                    "wallets": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 26
+                      },
+                      "minItems": 1,
+                      "maxItems": 100
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/quote": {
+        "get": {
+          "summary": "Get swap quote",
+          "tags": [
+            "swap"
+          ],
+          "description": "Generate a deterministic FX quote using ARC's native FX services",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "USDC",
+                  "EURC",
+                  "USYC"
+                ]
+              },
+              "in": "query",
+              "name": "from_currency",
+              "required": true
+            },
+            {
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "USDC",
+                  "EURC",
+                  "USYC"
+                ]
+              },
+              "in": "query",
+              "name": "to_currency",
+              "required": true
+            },
+            {
+              "schema": {
+                "type": "number",
+                "minimum": 0.01
+              },
+              "in": "query",
+              "name": "amount",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/swap": {
+        "post": {
+          "summary": "Execute swap",
+          "tags": [
+            "swap"
+          ],
+          "description": "Execute a compliant FX swap on ARC Network with deterministic finality",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "from_currency",
+                    "to_currency",
+                    "amount",
+                    "from_wallet",
+                    "to_wallet"
+                  ],
+                  "properties": {
+                    "from_currency": {
+                      "type": "string"
+                    },
+                    "to_currency": {
+                      "type": "string"
+                    },
+                    "amount": {
+                      "type": "number"
+                    },
+                    "from_wallet": {
+                      "type": "string"
+                    },
+                    "to_wallet": {
+                      "type": "string"
+                    },
+                    "require_compliance": {
+                      "type": "boolean",
+                      "default": true
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/payouts": {
+        "post": {
+          "summary": "Batch payouts",
+          "tags": [
+            "payouts"
+          ],
+          "description": "Execute multiple payouts in a single transaction with automatic currency conversion using ARC's native FX",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "funding_currency",
+                    "funding_wallet",
+                    "payouts"
+                  ],
+                  "properties": {
+                    "funding_currency": {
+                      "type": "string",
+                      "enum": [
+                        "USDC",
+                        "EURC",
+                        "USYC"
+                      ]
+                    },
+                    "funding_wallet": {
+                      "type": "string",
+                      "description": "Source wallet address on ARC (0x...)"
+                    },
+                    "payouts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": [
+                          "to_wallet",
+                          "currency",
+                          "amount"
+                        ],
+                        "properties": {
+                          "to_wallet": {
+                            "type": "string",
+                            "description": "Destination wallet address (format depends on destination_chain)"
+                          },
+                          "currency": {
+                            "type": "string",
+                            "enum": [
+                              "USDC",
+                              "EURC",
+                              "USYC"
+                            ],
+                            "description": "Currency to send"
+                          },
+                          "amount": {
+                            "type": "number",
+                            "description": "Amount to send"
+                          },
+                          "destination_chain": {
+                            "type": "string",
+                            "enum": [
+                              "ARC",
+                              "ETHEREUM",
+                              "AVALANCHE",
+                              "OPTIMISM",
+                              "ARBITRUM",
+                              "SOLANA",
+                              "BASE",
+                              "POLYGON"
+                            ],
+                            "default": "ARC",
+                            "description": "Target blockchain (default: ARC for same-chain, or specify for cross-chain via CCTP)"
+                          },
+                          "metadata": {
+                            "type": "string",
+                            "description": "Optional metadata for the payout"
+                          }
+                        }
+                      }
+                    },
+                    "require_compliance": {
+                      "type": "boolean",
+                      "default": true,
+                      "description": "Whether to perform compliance checks"
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/payouts/{jobId}": {
+        "get": {
+          "summary": "Get payout status",
+          "tags": [
+            "payouts"
+          ],
+          "description": "Retrieve status and results of a batch payout job",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "jobId",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/transactions/{id}": {
+        "get": {
+          "summary": "Get transaction status",
+          "tags": [
+            "transactions"
+          ],
+          "description": "Retrieve real-time status and finality proof for a transaction",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "id",
+              "required": true,
+              "description": "Transaction hash"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/transactions/batch": {
+        "post": {
+          "summary": "Batch transaction status",
+          "tags": [
+            "transactions"
+          ],
+          "description": "Get status for multiple transactions",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "tx_hashes"
+                  ],
+                  "properties": {
+                    "tx_hashes": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "minItems": 1,
+                      "maxItems": 50
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/audit/logs": {
+        "get": {
+          "summary": "Get audit logs",
+          "tags": [
+            "audit"
+          ],
+          "description": "Retrieve historical API calls, compliance reports, and finality proofs",
+          "parameters": [
+            {
+              "schema": {
+                "type": "number",
+                "default": 100,
+                "maximum": 1000
+              },
+              "in": "query",
+              "name": "limit",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "number",
+                "default": 0
+              },
+              "in": "query",
+              "name": "offset",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "swap",
+                  "payout",
+                  "compliance",
+                  "all"
+                ]
+              },
+              "in": "query",
+              "name": "type",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "in": "query",
+              "name": "from_date",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "in": "query",
+              "name": "to_date",
+              "required": false
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/webhooks": {
+        "post": {
+          "summary": "Register webhook",
+          "tags": [
+            "audit"
+          ],
+          "description": "Register a webhook URL to receive real-time notifications",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "url",
+                    "events"
+                  ],
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "onSwapFinalized",
+                          "onPayoutCompleted",
+                          "onComplianceFlag",
+                          "onCCTPTransferInitiated",
+                          "onCCTPTransferCompleted"
+                        ]
+                      }
+                    },
+                    "secret": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        },
+        "get": {
+          "summary": "List webhooks",
+          "tags": [
+            "audit"
+          ],
+          "description": "List all registered webhooks",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/webhooks/{id}": {
+        "delete": {
+          "summary": "Delete webhook",
+          "tags": [
+            "audit"
+          ],
+          "description": "Remove a registered webhook",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/audit/stats": {
+        "get": {
+          "summary": "Get audit statistics",
+          "tags": [
+            "audit"
+          ],
+          "description": "Get summary statistics of audit logs",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/audit/export": {
+        "get": {
+          "summary": "Export audit logs",
+          "tags": [
+            "audit"
+          ],
+          "description": "Export all audit logs for compliance reporting",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "json",
+                  "csv"
+                ],
+                "default": "json"
+              },
+              "in": "query",
+              "name": "format",
+              "required": false
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/webhooks/{id}/test": {
+        "post": {
+          "summary": "Test webhook",
+          "tags": [
+            "audit"
+          ],
+          "description": "Send a test payload to a webhook endpoint",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/cctp/transfer": {
+        "post": {
+          "summary": "Initiate cross-chain USDC transfer",
+          "tags": [
+            "cctp"
+          ],
+          "description": "Transfer USDC from ARC to other chains (Ethereum, Solana, etc.) using Circle CCTP",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "amount",
+                    "from_wallet",
+                    "to_address",
+                    "destination_chain"
+                  ],
+                  "properties": {
+                    "amount": {
+                      "type": "number",
+                      "minimum": 1,
+                      "description": "Amount of USDC to transfer"
+                    },
+                    "from_wallet": {
+                      "type": "string",
+                      "description": "Source wallet address on ARC (0x...)"
+                    },
+                    "to_address": {
+                      "type": "string",
+                      "description": "Destination address (format depends on destination chain)"
+                    },
+                    "destination_chain": {
+                      "type": "string",
+                      "enum": [
+                        "ETHEREUM",
+                        "AVALANCHE",
+                        "OPTIMISM",
+                        "ARBITRUM",
+                        "SOLANA",
+                        "BASE",
+                        "POLYGON"
+                      ],
+                      "description": "Target blockchain"
+                    },
+                    "token": {
+                      "type": "string",
+                      "enum": [
+                        "USDC"
+                      ],
+                      "default": "USDC",
+                      "description": "Token to transfer (currently only USDC)"
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "success": {
+                        "type": "boolean"
+                      },
+                      "burnTxHash": {
+                        "type": "string"
+                      },
+                      "messageHash": {
+                        "type": "string"
+                      },
+                      "nonce": {
+                        "type": "string"
+                      },
+                      "destinationChain": {
+                        "type": "string"
+                      },
+                      "estimatedTime": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "instructions": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/cctp/status/{messageHash}": {
+        "get": {
+          "summary": "Check CCTP transfer status",
+          "tags": [
+            "cctp"
+          ],
+          "description": "Get the current status and attestation for a cross-chain transfer",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "messageHash",
+              "required": true,
+              "description": "CCTP message hash from transfer initiation"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "status": {
+                        "type": "string"
+                      },
+                      "attestation": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/cctp/complete": {
+        "post": {
+          "summary": "Complete cross-chain transfer",
+          "tags": [
+            "cctp"
+          ],
+          "description": "Complete the minting on destination chain for a pending CCTP transfer. Anyone can call this!",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "burnTxHash",
+                    "destinationChain"
+                  ],
+                  "properties": {
+                    "burnTxHash": {
+                      "type": "string",
+                      "description": "The transaction hash from the burn on ARC"
+                    },
+                    "destinationChain": {
+                      "type": "string",
+                      "enum": [
+                        "ETHEREUM",
+                        "AVALANCHE",
+                        "OPTIMISM",
+                        "ARBITRUM",
+                        "BASE",
+                        "POLYGON"
+                      ],
+                      "description": "Destination blockchain"
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "success": {
+                        "type": "boolean"
+                      },
+                      "mintTxHash": {
+                        "type": "string"
+                      },
+                      "message": {
+                        "type": "string"
+                      },
+                      "error": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/cctp/supported-chains": {
+        "get": {
+          "summary": "List supported CCTP chains",
+          "tags": [
+            "cctp"
+          ],
+          "description": "Get list of all chains supported for cross-chain transfers",
+          "responses": {
+            "200": {
+              "description": "Default Response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "chains": {
+                        "type": "array"
+                      },
+                      "total": {
+                        "type": "number"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "/v1/yield/issuer/register": {
+        "post": {
+          "summary": "Register issuer",
+          "tags": [
+            "yield"
+          ],
+          "description": "Register a bond issuer with KYC/compliance",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/bonds/issue": {
+        "post": {
+          "summary": "Issue bond series",
+          "tags": [
+            "yield"
+          ],
+          "description": "Create a new bond offering with specified terms",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/bonds": {
+        "get": {
+          "summary": "List bonds",
+          "tags": [
+            "yield"
+          ],
+          "description": "Get all bond offerings with optional filters",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "listed",
+                  "closed",
+                  "matured",
+                  "all"
+                ]
+              },
+              "in": "query",
+              "name": "status",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "query",
+              "name": "currency",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "query",
+              "name": "issuer_id",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "number",
+                "default": 1
+              },
+              "in": "query",
+              "name": "page",
+              "required": false
+            },
+            {
+              "schema": {
+                "type": "number",
+                "default": 50
+              },
+              "in": "query",
+              "name": "page_size",
+              "required": false
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/bonds/{bond_id}": {
+        "get": {
+          "summary": "Get bond details",
+          "tags": [
+            "yield"
+          ],
+          "description": "Retrieve detailed information about a specific bond",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "bond_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/bonds/{bond_id}/subscribe": {
+        "post": {
+          "summary": "Subscribe to bond",
+          "tags": [
+            "yield"
+          ],
+          "description": "Purchase bond units and mint NFT certificates",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "bond_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/bonds/{bond_id}/subscriptions": {
+        "get": {
+          "summary": "Get bond subscriptions (issuer audit)",
+          "tags": [
+            "yield"
+          ],
+          "description": "Returns all subscriptions for a bond - for issuer audit trail",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "bond_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/bonds/{bond_id}/distribute-coupon": {
+        "post": {
+          "summary": "Distribute coupon payment",
+          "tags": [
+            "yield"
+          ],
+          "description": "Pay coupon to all NFT holders for a specific cycle",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "bond_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/bonds/{bond_id}/redeem": {
+        "post": {
+          "summary": "Redeem bond at maturity",
+          "tags": [
+            "yield"
+          ],
+          "description": "Burn NFT and return principal to investor",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "bond_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/pools": {
+        "get": {
+          "summary": "Get pool information",
+          "tags": [
+            "yield"
+          ],
+          "description": "Retrieve TVL and APY for all lending pools",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/deposit": {
+        "post": {
+          "summary": "Deposit to pool",
+          "tags": [
+            "yield"
+          ],
+          "description": "Deposit assets into a lending pool to earn yield",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/withdraw": {
+        "post": {
+          "summary": "Withdraw from pool",
+          "tags": [
+            "yield"
+          ],
+          "description": "Withdraw deposited assets from lending pool",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/borrow": {
+        "post": {
+          "summary": "Borrow from vault",
+          "tags": [
+            "yield"
+          ],
+          "description": "Borrow assets against collateral",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/repay": {
+        "post": {
+          "summary": "Repay loan",
+          "tags": [
+            "yield"
+          ],
+          "description": "Repay borrowed assets and unlock collateral",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/positions/{wallet}": {
+        "get": {
+          "summary": "Get wallet positions",
+          "tags": [
+            "yield"
+          ],
+          "description": "Retrieve all positions (bonds, pools, loans) for a wallet",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "wallet",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/stats": {
+        "get": {
+          "summary": "Get global statistics",
+          "tags": [
+            "yield"
+          ],
+          "description": "Retrieve platform-wide KPIs and metrics",
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/jobs/{job_id}": {
+        "get": {
+          "summary": "Get job status",
+          "tags": [
+            "yield"
+          ],
+          "description": "Retrieve status of long-running operations",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "job_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/cross-chain/invest": {
+        "post": {
+          "summary": "Cross-chain bond investment",
+          "tags": [
+            "yield",
+            "cctp"
+          ],
+          "description": "Invest in bonds from any chain via Circle CCTP - USDC is bridged automatically",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "bondId",
+                    "sourceChain",
+                    "sourceWallet",
+                    "investorWallet",
+                    "amount",
+                    "units"
+                  ],
+                  "properties": {
+                    "bondId": {
+                      "type": "string",
+                      "description": "Bond ID to invest in"
+                    },
+                    "sourceChain": {
+                      "type": "string",
+                      "enum": [
+                        "ETHEREUM",
+                        "AVALANCHE",
+                        "OPTIMISM",
+                        "ARBITRUM",
+                        "SOLANA",
+                        "BASE",
+                        "POLYGON"
+                      ],
+                      "description": "Chain to send USDC from"
+                    },
+                    "sourceWallet": {
+                      "type": "string",
+                      "description": "Wallet on source chain with USDC"
+                    },
+                    "investorWallet": {
+                      "type": "string",
+                      "description": "ARC wallet to receive bond NFTs"
+                    },
+                    "amount": {
+                      "type": "number",
+                      "description": "USDC amount to bridge"
+                    },
+                    "units": {
+                      "type": "number",
+                      "description": "Bond units to purchase"
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/cross-chain/redeem": {
+        "post": {
+          "summary": "Cross-chain bond redemption",
+          "tags": [
+            "yield",
+            "cctp"
+          ],
+          "description": "Redeem bonds and receive USDC on any chain via Circle CCTP",
+          "requestBody": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "bondId",
+                    "tokenIds",
+                    "destinationChain",
+                    "destinationWallet",
+                    "investorWallet"
+                  ],
+                  "properties": {
+                    "bondId": {
+                      "type": "string",
+                      "description": "Bond ID to redeem"
+                    },
+                    "tokenIds": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "NFT token IDs to burn"
+                    },
+                    "destinationChain": {
+                      "type": "string",
+                      "enum": [
+                        "ETHEREUM",
+                        "AVALANCHE",
+                        "OPTIMISM",
+                        "ARBITRUM",
+                        "SOLANA",
+                        "BASE",
+                        "POLYGON",
+                        "ARC"
+                      ],
+                      "description": "Chain to receive USDC on"
+                    },
+                    "destinationWallet": {
+                      "type": "string",
+                      "description": "Wallet to receive USDC"
+                    },
+                    "investorWallet": {
+                      "type": "string",
+                      "description": "ARC wallet holding the NFTs"
+                    }
+                  }
+                }
+              }
+            },
+            "required": true
+          },
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/yield/multi-chain/balances/{wallet}": {
+        "get": {
+          "summary": "Get multi-chain balances",
+          "tags": [
+            "yield",
+            "cctp"
+          ],
+          "description": "View balances and positions across all supported chains",
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "wallet",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/media/nft-image": {
+        "post": {
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/media/nft-image/status": {
+        "get": {
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/media/nft-image/estimate": {
+        "post": {
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/media/styles": {
+        "get": {
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/nft/bonds/{bond_id}/metadata.json": {
+        "get": {
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "bond_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/nft/tokens/{token_id}/metadata.json": {
+        "get": {
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "token_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/nft/bonds/{bond_id}/image": {
+        "get": {
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "bond_id",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/nft/test/mint": {
+        "post": {
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/nft/test/tokens/{address}": {
+        "get": {
+          "parameters": [
+            {
+              "schema": {
+                "type": "string"
+              },
+              "in": "path",
+              "name": "address",
+              "required": true
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/v1/nft/test/info": {
+        "get": {
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      },
+      "/": {
+        "get": {
+          "responses": {
+            "200": {
+              "description": "Default Response"
+            }
+          }
+        }
+      }
+    },
+    "servers": [
+      {
+        "url": "http://localhost:8080",
+        "description": "Development server"
+      }
+    ],
+    "tags": [
+      {
+        "name": "health",
+        "description": "Health check endpoints"
+      },
+      {
+        "name": "currencies",
+        "description": "Currency and rate endpoints"
+      },
+      {
+        "name": "compliance",
+        "description": "Compliance check endpoints"
+      },
+      {
+        "name": "swap",
+        "description": "FX swap endpoints"
+      },
+      {
+        "name": "payouts",
+        "description": "Multi-recipient payout endpoints"
+      },
+      {
+        "name": "transactions",
+        "description": "Transaction tracking endpoints"
+      },
+      {
+        "name": "audit",
+        "description": "Audit and webhook endpoints"
+      }
+    ]
+  }

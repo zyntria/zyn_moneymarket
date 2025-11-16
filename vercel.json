@@ -1,0 +1,11 @@
+{
+  "buildCommand": "npm run build",
+  "framework": "nextjs",
+  "installCommand": "npm install --legacy-peer-deps",
+  "env": {
+    "NEXT_PUBLIC_API_BASE_URL": "https://arc-fx-infrastructure-api-production-31b7.up.railway.app/v1",
+    "NEXT_PUBLIC_ARC_RPC_URL": "https://billowing-necessary-needle.arc-testnet.quiknode.pro/3bcffa6b3a761e774b11ca6e9f04080d1a5aecad",
+    "NEXT_PUBLIC_NFT_CONTRACT": "0x035667589F3eac34089dc0e4155A768b9b448EE7"
+  }
+}
+
